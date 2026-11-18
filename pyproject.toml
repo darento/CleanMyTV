@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cleanmytv"
+version = "0.1.0"
+description = "Debloat and speed up Android-based Smart TVs over ADB"
+requires-python = ">=3.9"
+
+[project.scripts]
+cleanmytv = "cleanmytv.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cleanmytv*"]

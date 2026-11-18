@@ -1,0 +1,78 @@
+# CleanMyTV
+
+Limpia el bloatware (anuncios, telemetría, apps promocionadas) de Smart TVs Android/Google TV
+y deja una capa limpia y rápida. Funciona por **ADB en red** desde un ordenador, sin root.
+
+- **Genérico + perfiles por marca**: `profiles/generic.py` sirve para cualquier Android TV;
+  cada fabricante tiene su módulo (`profiles/xiaomi.py`) que se detecta automáticamente.
+- **Seguro**: `clean` es una simulación hasta que añades `--apply`; las apps se ocultan para el
+  usuario (`pm uninstall -k --user 0`) sin borrarse del sistema, así que todo se puede deshacer
+  con `restore`. Los paquetes críticos (ajustes, entradas HDMI, sintonizador, Play Services)
+  están protegidos.
+
+## 1. Preparar la TV (Xiaomi)
+
+1. *Ajustes → Preferencias del dispositivo → Información* → pulsa 7 veces en **Compilación**.
+2. *Preferencias del dispositivo → Opciones de desarrollador* → activa **Depuración USB**
+   (en algunos modelos también **Depuración por red/ADB inalámbrico**).
+3. Apunta la IP de la TV: *Ajustes → Red e Internet → tu red*.
+
+## 2. Preparar el ordenador
+
+- Instala [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (`adb`).
+- Python 3.9 o superior. Instala la herramienta con `pip install .` o ejecútala con `python -m cleanmytv`.
+
+## 3. Uso
+
+```bash
+cleanmytv connect 192.168.1.50         # acepta el aviso que sale en la TV
+cleanmytv scan                         # qué bloatware hay y qué paquetes Xiaomi no están catalogados
+cleanmytv clean                        # simulación, nivel "safe"
+cleanmytv clean --apply                # ejecutar
+cleanmytv clean --level moderate --exclude com.netflix.ninja --apply
+cleanmytv tweak animations trim-cache optimize
+adb reboot
+```
+
+Niveles:
+
+| Nivel | Qué quita |
+|---|---|
+| `safe` | Anuncios, telemetría, apps promocionales. No pierdes nada que uses. |
+| `moderate` | Salvapantallas, Mi Cast, apps de streaming preinstaladas, TalkBack. |
+| `advanced` | Launcher de stock, OTA, búsqueda por voz. Solo si sabes lo que haces. |
+
+### Capa limpia: sustituir PatchWall
+
+PatchWall (el launcher de Xiaomi) es lo que más ralentiza la TV. Para quitarlo, instala antes un
+launcher ligero (por ejemplo [FLauncher](https://gitlab.com/flauncher/flauncher), que es open
+source, o Projectivy Launcher) y luego desactiva el de stock:
+
+```bash
+cleanmytv launcher install flauncher.apk
+cleanmytv clean --level advanced --replace-launcher --apply
+```
+
+La herramienta se niega a quitar el launcher si no hay otro instalado, para que no te quedes sin
+pantalla de inicio.
+
+### Deshacer
+
+```bash
+cleanmytv restore                      # todo lo que se eliminó
+cleanmytv restore com.mitv.screensaver # solo un paquete
+cleanmytv tweak animations --revert
+```
+
+Lo eliminado se guarda en `backups/<modelo>-<ip>.json`. Un restablecimiento de fábrica también
+lo devuelve todo.
+
+## Añadir una marca nueva
+
+1. Crea `cleanmytv/profiles/<marca>.py` con una subclase de `Profile` (copia `xiaomi.py`):
+   lista de `Bloat`, prefijos de paquetes del fabricante, paquetes protegidos y `matches()`.
+2. Regístrala en `VENDOR_PROFILES` en `cleanmytv/profiles/__init__.py`.
+3. `python -m pytest`.
+
+> Los nombres de paquete de Xiaomi cambian entre modelos y firmwares. Los marcados como
+> `verified=False` vienen de listas de la comunidad: haz `scan` primero y comprueba.
