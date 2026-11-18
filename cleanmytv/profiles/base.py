@@ -49,6 +49,9 @@ class Profile:
     vendor_prefixes: tuple[str, ...] = ()
     # Never touched, whatever the lists say.
     protected: tuple[str, ...] = ()
+    # Packages that declare HOME but aren't usable home screens (setup, recovery, settings,
+    # factory test). They never count as a replacement launcher (spec 007).
+    fake_homes: tuple[str, ...] = ()
     tweaks: list[Tweak] = field(default_factory=list)
 
     def matches(self, props: dict[str, str]) -> bool:  # pragma: no cover - overridden
@@ -66,8 +69,17 @@ class Profile:
             bloat=list(by_pkg.values()),
             vendor_prefixes=tuple(dict.fromkeys(self.vendor_prefixes + other.vendor_prefixes)),
             protected=tuple(dict.fromkeys(self.protected + other.protected)),
+            fake_homes=tuple(dict.fromkeys(self.fake_homes + other.fake_homes)),
             tweaks=list(tweaks.values()),
         )
 
     def is_protected(self, package: str) -> bool:
-        return any(package == p or (p.endswith(".") and package.startswith(p)) for p in self.protected)
+        return _matches(package, self.protected)
+
+    def is_fake_home(self, package: str) -> bool:
+        return _matches(package, self.fake_homes)
+
+
+def _matches(package: str, names: tuple[str, ...]) -> bool:
+    """Exact name, or prefix when the entry ends with a dot (e.g. `com.mediatek.`)."""
+    return any(package == p or (p.endswith(".") and package.startswith(p)) for p in names)

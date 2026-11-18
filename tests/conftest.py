@@ -19,7 +19,16 @@ class FakeAdb:
         }
         self.android_id = android_id
         self.homes = homes if homes is not None else []
+        self.apks = {}  # apk path -> (packages, home activities) for install()
+        self.home = None  # activity set with set-home-activity
         self.log = []
+
+    def install(self, apk):
+        packages, homes = self.apks[apk]
+        self.system |= set(packages)
+        self.user0 |= set(packages)
+        self.homes += [h for h in homes if h not in self.homes]
+        return "Success"
 
     def getprop(self, k):
         return self.props.get(k, "")
@@ -40,6 +49,9 @@ class FakeAdb:
         self.log.append(cmd)
         if cmd == "settings get secure android_id":
             return self.android_id + "\n"
+        if cmd.startswith("cmd package set-home-activity "):
+            self.home = cmd.split()[-1].strip("'")
+            return ""
         parts = cmd.split()
         pkg = parts[-1]
         if cmd.startswith("pm uninstall"):

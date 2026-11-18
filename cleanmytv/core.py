@@ -73,8 +73,7 @@ def plan(adb: Adb, profile: Profile, level: Level, include: list[str] = (), excl
             selected = [b for b in selected if not b.is_launcher]
         else:
             removing = {b.package for b in launchers}
-            homes = [a.split("/")[0] for a in adb.home_activities()]
-            alternatives = [h for h in homes if h not in removing and h not in {"com.android.tv.settings", "com.android.settings"}]
+            alternatives = [h for h in real_homes(adb, profile) if h.split("/")[0] not in removing]
             if not alternatives:
                 raise PlanError(
                     "No hay otro launcher instalado. Instala uno primero con "
@@ -152,18 +151,29 @@ def run_tweaks(adb: Adb, profile: Profile, names: list[str], revert: bool = Fals
             adb.shell(c, timeout=900)
 
 
-def install_launcher(adb: Adb, apk: str, log=print) -> str:
+def real_homes(adb: Adb, profile: Profile) -> list[str]:
+    """HOME activities that are usable home screens (not setup/recovery/settings, spec 007)."""
+    return [h for h in adb.home_activities() if not profile.is_fake_home(h.split("/")[0])]
+
+
+def install_launcher(adb: Adb, apk: str, profile: Profile, log=print) -> str:
     before = set(adb.installed_packages())
     log(adb.install(apk).strip())
     new = set(adb.installed_packages()) - before
-    homes = adb.home_activities()
-    candidates = [h for h in homes if h.split("/")[0] in new] or homes
     if not new:
-        log("  (el paquete ya estaba instalado; se ha actualizado)")
-    return set_home(adb, candidates[0].split("/")[0]) if new else candidates[0]
+        log("  (el paquete ya estaba instalado; se ha actualizado, el launcher por defecto no cambia)")
+        homes = real_homes(adb, profile)
+        return homes[0] if homes else "(ninguno)"
+    candidates = [h for h in real_homes(adb, profile) if h.split("/")[0] in new]
+    if not candidates:
+        raise PlanError(f"{', '.join(sorted(new))} se ha instalado pero no es un launcher; "
+                        "el launcher por defecto no cambia.")
+    return set_home(adb, candidates[0].split("/")[0], profile)
 
 
-def set_home(adb: Adb, package: str) -> str:
+def set_home(adb: Adb, package: str, profile: Profile) -> str:
+    if profile.is_fake_home(package):
+        raise PlanError(f"{package} no es un launcher (es una pantalla de sistema); no se puede poner por defecto.")
     homes = [h for h in adb.home_activities() if h.split("/")[0] == package]
     if not homes:
         raise AdbError(f"{package} no tiene una actividad HOME; ¿es realmente un launcher?")

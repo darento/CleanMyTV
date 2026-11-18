@@ -99,6 +99,7 @@ class Xiaomi(Profile):
             bloat=list(BLOAT),
             vendor_prefixes=("com.mitv.", "com.xiaomi.", "com.miui."),
             protected=PROTECTED,
+            fake_homes=("com.duokan.factorytest",),  # factory test app declares HOME (cleanyourtv-mooq0)
             tweaks=[],
         )
 

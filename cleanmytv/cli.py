@@ -86,14 +86,15 @@ def cmd_tweak(args):
 
 
 def cmd_launcher(args):
-    adb, _, _ = _device(args)
+    adb, _, profile = _device(args)
     if args.action == "list":
         for h in adb.home_activities():
-            print(f"  {h}")
+            mark = "  (no es un launcher)" if profile.is_fake_home(h.split("/")[0]) else ""
+            print(f"  {h}{mark}")
     elif args.action == "install":
-        print("Launcher por defecto:", core.install_launcher(adb, args.value))
+        print("Launcher por defecto:", core.install_launcher(adb, args.value, profile))
     elif args.action == "set":
-        print("Launcher por defecto:", core.set_home(adb, args.value))
+        print("Launcher por defecto:", core.set_home(adb, args.value, profile))
 
 
 def build_parser() -> argparse.ArgumentParser:

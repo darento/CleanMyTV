@@ -93,6 +93,8 @@ class GenericAndroidTV(Profile):
             bloat=list(BLOAT),
             vendor_prefixes=(),
             protected=PROTECTED,
+            fake_homes=("com.android.tv.settings", "com.android.settings",
+                        "com.google.android.tungsten.setupwraith"),
             tweaks=list(TWEAKS),
         )
 

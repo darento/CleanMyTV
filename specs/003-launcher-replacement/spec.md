@@ -79,8 +79,8 @@ is installed.
 
 - All stock launchers are being removed in the same plan: none of them counts as the
   replacement.
-- `com.android.tv.settings` and `com.android.settings` can show up as HOME activities on some
-  firmwares; they never count as a replacement.
+- Settings, setup/recovery (`setupwraith`) and factory test apps can show up as HOME activities;
+  they never count as a replacement and can't be set as default (fake homes, spec 007).
 
 ## Requirements *(mandatory)*
 
