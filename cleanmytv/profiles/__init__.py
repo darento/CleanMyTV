@@ -1,5 +1,7 @@
 """Profile registry. Add new brands to VENDOR_PROFILES."""
 
+from __future__ import annotations
+
 from .base import Bloat, Level, Profile, Tweak
 from .generic import GenericAndroidTV
 from .xiaomi import Xiaomi
