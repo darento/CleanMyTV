@@ -81,3 +81,14 @@ def test_set_projectivy_and_back_keeps_stock_launcher():
     assert core.set_home(adb, LAUNCHERX, profile).startswith(LAUNCHERX)
     assert LAUNCHERX in adb.user0 and LAUNCHERX not in adb.disabled
     assert not [c for c in adb.log if c.startswith("pm ")]
+
+
+def test_set_home_reports_when_google_tv_ignores_it(monkeypatch):
+    adb, profile = with_projectivy()
+    monkeypatch.setattr(adb, "default_home", lambda: f"{LAUNCHERX}/.home.HomeActivity")
+    try:
+        core.set_home(adb, PROJ, profile)
+    except core.PlanError as e:
+        assert "accesibilidad" in str(e)
+    else:
+        raise AssertionError("set_home should fail when the default didn't change")

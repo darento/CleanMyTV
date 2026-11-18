@@ -211,4 +211,11 @@ def set_home(adb: Adb, package: str, profile: Profile) -> str:
     if not homes:
         raise AdbError(f"{package} no tiene una actividad HOME; ¿es realmente un launcher?")
     adb.shell(f"cmd package set-home-activity {shlex.quote(homes[0])}")
+    now = adb.default_home()
+    if now is not None and now.split("/")[0] != package:
+        # Google TV ignores set-home-activity and keeps its own launcher (seen on a MiTV-MOSR4).
+        raise PlanError(
+            f"El sistema no ha aceptado el cambio: el botón Home sigue abriendo {now}. "
+            "En Google TV hay que activar en el propio launcher la opción de quedarse con el "
+            "botón Home (permiso de accesibilidad, en la TV).")
     return homes[0]
