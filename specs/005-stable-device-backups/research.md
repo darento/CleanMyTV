@@ -44,9 +44,9 @@
 
 ## R4. Merging actions
 
-- **Decision**: Old entries first, then new ones. Restore already deduplicates by package,
-  newest first, so duplicates are harmless; migration still drops exact duplicates
-  (same package and method) so the file doesn't grow.
+- **Decision**: Old entries first, then new ones, keeping one entry per package (the latest).
+  Restore undoes both methods, so the method doesn't matter for deduplication (amended by spec
+  006, when the default method changed and old/new entries started to differ).
 
 ## R5. Where the code lives
 

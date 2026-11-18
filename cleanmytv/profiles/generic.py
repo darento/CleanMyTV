@@ -10,7 +10,8 @@ BLOAT = [
     Bloat("com.google.android.tvrecommendations", "Servicio de recomendaciones/anuncios en la home", S),
     Bloat("com.google.android.feedback", "Envío de feedback a Google", S),
     Bloat("com.google.android.play.games", "Google Play Juegos", S),
-    Bloat("com.google.android.videos", "Google Play Películas / Google TV app", S),
+    # On Google TV this app feeds the home screen (library, recommendations): moderate (spec 006).
+    Bloat("com.google.android.videos", "App Google TV / Play Películas (en Google TV alimenta la pantalla de inicio)", M),
     Bloat("com.google.android.youtube.tvmusic", "YouTube Music", M),
     Bloat("com.android.printspooler", "Cola de impresión (inútil en una TV)", S),
     Bloat("com.google.android.marvin.talkback", "TalkBack (accesibilidad)", M),
@@ -23,8 +24,8 @@ BLOAT = [
     Bloat("com.disney.disneyplus", "Disney+ preinstalado", M),
     Bloat("com.spotify.tv.android", "Spotify preinstalado", M),
     # --- Stock launchers (only with an alternative launcher installed) ------
-    Bloat("com.google.android.tvlauncher", "Launcher Android TV de stock", A, method="disable", is_launcher=True),
-    Bloat("com.google.android.apps.tv.launcherx", "Launcher Google TV (con anuncios)", A, method="disable", is_launcher=True),
+    Bloat("com.google.android.tvlauncher", "Launcher Android TV de stock", A, is_launcher=True),
+    Bloat("com.google.android.apps.tv.launcherx", "Launcher Google TV (con anuncios)", A, is_launcher=True),
 ]
 
 PROTECTED = (
@@ -48,6 +49,10 @@ PROTECTED = (
     "com.android.wifi.",
     "com.android.permissioncontroller",
     "com.google.android.permissioncontroller",
+    # Reported by community guides as breaking the TV when removed (spec 006).
+    "com.google.android.tv.remote.service",  # remote control
+    "com.android.location.fused",            # boot loop if disabled
+    "com.google.android.apps.mediashell",    # Chromecast built-in
 )
 
 TWEAKS = [

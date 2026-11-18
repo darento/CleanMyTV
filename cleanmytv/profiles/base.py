@@ -23,11 +23,13 @@ class Bloat:
     package: str
     description: str
     level: Level = Level.SAFE
-    # "uninstall" = pm uninstall -k --user 0 (hidden, reversible, frees RAM/CPU)
-    # "disable"   = pm disable-user (softer; use for things that may misbehave when missing)
-    method: str = "uninstall"
+    # "disable"   = pm disable-user --user 0 (default; package and data stay, reversible)
+    # "uninstall" = pm uninstall -k --user 0 (also reversible; only with a stated reason,
+    #               community guides report broken features after uninstalling, spec 006)
+    method: str = "disable"
     is_launcher: bool = False
     verified: bool = True  # False = taken from community reports, check it on your device
+    source: str = ""       # where the entry comes from (see specs/006-*/research.md)
 
 
 @dataclass(frozen=True)

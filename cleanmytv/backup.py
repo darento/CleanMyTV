@@ -113,10 +113,10 @@ def _legacy_candidates(backup_dir: Path, model: str, target: Path) -> list[Path]
 
 
 def _merge_actions(older: list[dict], newer: list[dict]) -> list[dict]:
-    """Old entries first; drop exact (package, method) duplicates, keeping the latest one."""
+    """Old entries first; one entry per package, keeping the latest (restore undoes either method)."""
     seen, merged = set(), []
     for a in reversed(older + newer):
-        key = (a.get("package"), a.get("method"))
+        key = a.get("package")
         if key not in seen:
             seen.add(key)
             merged.append(a)

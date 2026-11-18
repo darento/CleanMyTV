@@ -70,3 +70,42 @@ PKGS = [
 def make(**kwargs):
     adb = FakeAdb(PKGS, homes=["com.mitv.tvhome.atv/.MainActivity"], **kwargs)
     return adb, resolve(core.device_props(adb))
+
+
+# Package set seen by `cleanmytv scan` on a real MiTV-MOSR4 (Google TV 11), 2026-11-18,
+# plus the core packages the profiles protect.
+MOSR4_PKGS = [
+    "android", "com.android.systemui", "com.android.tv.settings", "com.google.android.gms",
+    "com.google.android.apps.tv.launcherx", "com.google.android.tungsten.setupwraith",
+    "com.google.android.apps.mediashell", "com.google.android.tv.remote.service",
+    "com.android.location.fused",
+    # known bloat present
+    "com.android.printspooler", "com.google.android.feedback", "com.google.android.play.games",
+    "com.google.android.videos", "com.mitv.gallery", "com.mitv.tvhome.michannel",
+    "com.mitv.videoplayer", "com.amazon.amazonvideo.livingroom", "com.disney.disneyplus",
+    "com.google.android.marvin.talkback", "com.google.android.youtube.tvmusic", "com.netflix.ninja",
+    "com.spotify.tv.android", "com.xiaomi.mitv.smartshare", "com.google.android.katniss",
+    "com.mitv.tvhome.atv",
+    # Xiaomi packages that were not in the v0.1.0 profile
+    "com.mitv.ABUpdateStatus", "com.mitv.livetv", "com.mitv.livetv.ci_mediatek",
+    "com.mitv.overseaservice", "com.mitv.toolhouse", "com.mitv.tvhome.mitvplus",
+    "com.mitv.tvhome.oemtab", "com.mitv.upgrader", "com.miui.tv.analytics",
+    "com.xiaomi.android.tvsetup.partnercustomizer", "com.xiaomi.gtv.settings", "com.xiaomi.mimusic2",
+    "com.xiaomi.mitv.manualhelp", "com.xiaomi.mitv.mediaexplorer", "com.xiaomi.mitv.scenemode",
+    "com.xiaomi.mitv.tvmanager", "com.xiaomi.mitv.updateservice", "com.xiaomi.statistic",
+    "com.xiaomi.tvqs.overseas", "com.xiaomi.wfdsinkhelperservice",
+]
+
+
+def make_mosr4():
+    adb = FakeAdb(
+        MOSR4_PKGS,
+        props={"ro.product.manufacturer": "Xiaomi", "ro.product.brand": "Xiaomi",
+               "ro.product.model": "MiTV-MOSR4", "ro.build.version.release": "11",
+               "ro.serialno": "MOSR4SERIAL"},
+        homes=["com.google.android.apps.tv.launcherx/.home.HomeActivity",
+               "com.google.android.tungsten.setupwraith/.RecoveryActivity",
+               "com.android.tv.settings/.system.FallbackHome"],
+        serial="192.168.1.132:5555",
+    )
+    return adb, resolve(core.device_props(adb))

@@ -56,13 +56,13 @@ def test_clean_then_restore_round_trip(tmp_path):
     path = backup.locate(tmp_path, identity, adb.serial, log=lambda *_: None)
     ok, fail = core.clean(adb, items, path, props, identity, log=lambda *_: None)
     assert fail == 0 and ok == len(items)
-    assert "com.mitv.unknownthing" not in adb.user0
+    assert "com.mitv.unknownthing" in adb.disabled
     data = json.loads(path.read_text())
     assert {a["package"] for a in data["actions"]} == {b.package for b in items}
 
     ok, fail = core.restore(adb, path, log=lambda *_: None)
     assert fail == 0 and ok == len(items)
-    assert set(PKGS) == adb.user0
+    assert set(PKGS) == adb.user0 and not adb.disabled
     assert json.loads(next(tmp_path.glob("*.json")).read_text())["actions"] == []
 
 

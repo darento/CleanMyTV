@@ -6,7 +6,7 @@ y deja una capa limpia y rápida. Funciona por **ADB en red** desde un ordenador
 - **Genérico + perfiles por marca**: `profiles/generic.py` sirve para cualquier Android TV;
   cada fabricante tiene su módulo (`profiles/xiaomi.py`) que se detecta automáticamente.
 - **Seguro**: `clean` es una simulación hasta que añades `--apply`; las apps se ocultan para el
-  usuario (`pm uninstall -k --user 0`) sin borrarse del sistema, así que todo se puede deshacer
+  usuario (`pm disable-user --user 0`, como hacen las guías de la comunidad) sin borrarse del sistema, así que todo se puede deshacer
   con `restore`. Los paquetes críticos (ajustes, entradas HDMI, sintonizador, Play Services)
   están protegidos.
 
