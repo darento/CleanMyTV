@@ -87,7 +87,9 @@ def cmd_tweak(args):
 
 def cmd_launcher(args):
     adb, _, profile = _device(args)
-    if args.action == "list":
+    if args.action == "status":
+        _print_launcher_status(core.launcher_status(adb, profile))
+    elif args.action == "list":
         for h in adb.home_activities():
             mark = "  (no es un launcher)" if profile.is_fake_home(h.split("/")[0]) else ""
             print(f"  {h}{mark}")
@@ -95,6 +97,38 @@ def cmd_launcher(args):
         print("Launcher por defecto:", core.install_launcher(adb, args.value, profile))
     elif args.action == "set":
         print("Launcher por defecto:", core.set_home(adb, args.value, profile))
+
+
+def _print_launcher_status(st) -> None:
+    print(f"Pantalla de inicio actual: {st.default or '(no se ha podido leer)'}")
+    print("Pantallas que responden al botón Home:")
+    for h in st.real:
+        print(f"  {h}")
+    for h in st.fake:
+        print(f"  {h}  (no es un launcher)")
+    if st.overrides:
+        print("Launchers que se quedan con el botón Home (accesibilidad):")
+        for s in st.overrides:
+            print(f"  {s}")
+        if len(st.overrides) > 1:
+            print("  Aviso: hay más de uno activo y el botón Home puede fallar; deja solo uno.")
+    print()
+    if st.step == "install":
+        r = st.recommended
+        print("Siguiente paso: instala una pantalla de inicio ligera desde Google Play en la propia TV.")
+        if r:
+            print(f"  Recomendada: {r.name} ({r.reason})")
+            print(f'  Búscala en Google Play como "{r.name}" o abre {r.play_url}')
+        print("  Después vuelve a ejecutar `cleanmytv launcher status`.")
+    elif st.step == "set":
+        pkg = st.third_party[0].split("/")[0]
+        print(f"Siguiente paso: ponla por defecto con `cleanmytv launcher set {pkg}`.")
+        print("  Si después el botón Home sigue abriendo la pantalla de Google, activa en la TV la opción")
+        print("  del launcher para quedarse con el botón Home (te pedirá el permiso de accesibilidad).")
+    else:
+        print("Listo: el botón Home abre tu pantalla de inicio ligera.")
+        print("  Para volver a la de serie: `cleanmytv launcher set <launcher de serie>` o desactiva")
+        print("  la opción de quedarse con el botón Home en los ajustes del launcher.")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -135,7 +169,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_tweak)
 
     s = sub.add_parser("launcher", parents=[common], help="Instalar/elegir un launcher limpio")
-    s.add_argument("action", choices=["list", "install", "set"])
+    s.add_argument("action", choices=["status", "list", "install", "set"])
     s.add_argument("value", nargs="?", help="Ruta al APK (install) o paquete (set)")
     s.set_defaults(func=cmd_launcher)
     return p

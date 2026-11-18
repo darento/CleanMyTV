@@ -21,6 +21,7 @@ class FakeAdb:
         self.homes = homes if homes is not None else []
         self.apks = {}  # apk path -> (packages, home activities) for install()
         self.home = None  # activity set with set-home-activity
+        self.a11y = []    # enabled accessibility services
         self.log = []
 
     def install(self, apk):
@@ -41,6 +42,16 @@ class FakeAdb:
 
     def disabled_packages(self):
         return set(self.disabled)
+
+    def default_home(self):
+        homes = self.home_activities()
+        if self.home and self.home in homes:
+            return self.home
+        return homes[0] if homes else None
+
+    def accessibility_services(self):
+        self.log.append("settings get secure enabled_accessibility_services")
+        return list(self.a11y)
 
     def home_activities(self):
         return [h for h in self.homes if h.split("/")[0] in self.user0 - self.disabled]

@@ -42,19 +42,39 @@ Niveles:
 | `moderate` | Salvapantallas, Mi Cast, apps de streaming preinstaladas, TalkBack. |
 | `advanced` | Launcher de stock, OTA, búsqueda por voz. Solo si sabes lo que haces. |
 
-### Capa limpia: sustituir PatchWall
+### Capa limpia: una pantalla de inicio ligera
 
-PatchWall (el launcher de Xiaomi) es lo que más ralentiza la TV. Para quitarlo, instala antes un
-launcher ligero (por ejemplo [FLauncher](https://gitlab.com/flauncher/flauncher), que es open
-source, o Projectivy Launcher) y luego desactiva el de stock:
+La pantalla de inicio de serie (Google TV o PatchWall) es lo que más ralentiza la TV y la que
+muestra anuncios. `cleanmytv launcher status` te dice cómo la tienes y cuál es el siguiente paso.
+
+**Google TV (Xiaomi recientes y la mayoría de TVs actuales)**: se recomienda
+[Projectivy Launcher](https://play.google.com/store/apps/details?id=com.spocky.projengmenu)
+(gratis, sin anuncios). La pantalla de Google TV no se quita, así que volver atrás es inmediato.
+
+1. En la TV, instala **Projectivy Launcher** desde Google Play.
+2. Ponla por defecto:
+
+   ```bash
+   cleanmytv launcher status
+   cleanmytv launcher set com.spocky.projengmenu
+   ```
+
+3. Pulsa Home en el mando. Si sigue saliendo Google TV, abre Projectivy en la TV y activa su
+   opción para quedarse con el botón Home: te pedirá el permiso de accesibilidad, que solo usa
+   para el mando. Eso lo tienes que aceptar tú en la TV.
+4. Para volver: `cleanmytv launcher set com.google.android.apps.tv.launcherx`, o desactiva esa
+   opción en Projectivy.
+
+**Android TV clásico con PatchWall**: instala un launcher ligero y después desactiva el de serie:
 
 ```bash
 cleanmytv launcher install flauncher.apk
 cleanmytv clean --level advanced --replace-launcher --apply
 ```
 
-La herramienta se niega a quitar el launcher si no hay otro instalado, para que no te quedes sin
-pantalla de inicio.
+La herramienta se niega a quitar el launcher de serie si no hay otro de verdad instalado (las
+pantallas de configuración o recuperación no cuentan), para que no te quedes sin pantalla de
+inicio.
 
 ### Deshacer
 

@@ -68,6 +68,23 @@ class Adb:
     def disabled_packages(self) -> set[str]:
         return self._packages("-d")
 
+    def default_home(self) -> str | None:
+        """The activity Home currently opens, or None if it can't be read."""
+        try:
+            out = self.shell(
+                "cmd package resolve-activity --brief -a android.intent.action.MAIN "
+                "-c android.intent.category.HOME"
+            )
+        except AdbError:
+            return None
+        lines = [l.strip() for l in out.splitlines() if "/" in l and not l.strip().startswith("priority")]
+        return lines[-1] if lines else None
+
+    def accessibility_services(self) -> list[str]:
+        """Enabled accessibility services (read-only)."""
+        out = self.shell("settings get secure enabled_accessibility_services").strip()
+        return [] if out in ("", "null") else [s for s in out.split(":") if s]
+
     def home_activities(self) -> list[str]:
         out = self.shell(
             "cmd package query-activities --brief -a android.intent.action.MAIN "

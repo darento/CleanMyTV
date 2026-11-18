@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .base import Bloat, Level, Profile, Tweak
+from .base import Bloat, Level, Profile, RecommendedLauncher, Tweak
 from .generic import GenericAndroidTV
 from .xiaomi import Xiaomi
 
@@ -27,4 +27,4 @@ def resolve(props: dict[str, str], forced: str | None = None) -> Profile:
     return profile
 
 
-__all__ = ["Bloat", "Level", "Profile", "Tweak", "resolve", "VENDOR_PROFILES"]
+__all__ = ["Bloat", "Level", "Profile", "RecommendedLauncher", "Tweak", "resolve", "VENDOR_PROFILES"]

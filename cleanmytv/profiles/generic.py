@@ -1,6 +1,6 @@
 """Generic Android TV / Google TV profile. Applied to every device, vendor profiles add on top."""
 
-from .base import Bloat, Level, Profile, Tweak
+from .base import Bloat, Level, Profile, RecommendedLauncher, Tweak
 
 S, M, A = Level.SAFE, Level.MODERATE, Level.ADVANCED
 
@@ -85,6 +85,18 @@ TWEAKS = [
 ]
 
 
+LAUNCHERS = (
+    RecommendedLauncher(
+        "Projectivy Launcher", "com.spocky.projengmenu",
+        "https://play.google.com/store/apps/details?id=com.spocky.projengmenu",
+        "gratis, sin anuncios, mantenida y pensada para Google TV"),
+    RecommendedLauncher(
+        "FLauncher", "me.efesser.flauncher",
+        "https://play.google.com/store/apps/details?id=me.efesser.flauncher",
+        "mínima y de código abierto, pero sin actualizaciones recientes"),
+)
+
+
 class GenericAndroidTV(Profile):
     def __init__(self):
         super().__init__(
@@ -96,6 +108,7 @@ class GenericAndroidTV(Profile):
             fake_homes=("com.android.tv.settings", "com.android.settings",
                         "com.google.android.tungsten.setupwraith"),
             tweaks=list(TWEAKS),
+            recommended_launchers=LAUNCHERS,
         )
 
     def matches(self, props: dict[str, str]) -> bool:

@@ -40,6 +40,14 @@ class Tweak:
     revert: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class RecommendedLauncher:
+    name: str
+    package: str
+    play_url: str
+    reason: str
+
+
 @dataclass
 class Profile:
     name: str = "base"
@@ -52,6 +60,8 @@ class Profile:
     # Packages that declare HOME but aren't usable home screens (setup, recovery, settings,
     # factory test). They never count as a replacement launcher (spec 007).
     fake_homes: tuple[str, ...] = ()
+    # Light home screens to suggest, best first (spec 008). Installed by the user from Google Play.
+    recommended_launchers: tuple[RecommendedLauncher, ...] = ()
     tweaks: list[Tweak] = field(default_factory=list)
 
     def matches(self, props: dict[str, str]) -> bool:  # pragma: no cover - overridden
@@ -70,6 +80,9 @@ class Profile:
             vendor_prefixes=tuple(dict.fromkeys(self.vendor_prefixes + other.vendor_prefixes)),
             protected=tuple(dict.fromkeys(self.protected + other.protected)),
             fake_homes=tuple(dict.fromkeys(self.fake_homes + other.fake_homes)),
+            recommended_launchers=other.recommended_launchers + tuple(
+                r for r in self.recommended_launchers
+                if r.package not in {o.package for o in other.recommended_launchers}),
             tweaks=list(tweaks.values()),
         )
 

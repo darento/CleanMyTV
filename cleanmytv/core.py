@@ -156,6 +156,39 @@ def real_homes(adb: Adb, profile: Profile) -> list[str]:
     return [h for h in adb.home_activities() if not profile.is_fake_home(h.split("/")[0])]
 
 
+@dataclass
+class LauncherStatus:
+    default: str | None          # activity Home opens now (None = couldn't read it)
+    real: list[str]              # usable home screens installed
+    fake: list[str]              # HOME activities that aren't launchers
+    overrides: list[str]         # accessibility services of installed launchers (Home takeover)
+    third_party: list[str]       # real home screens that aren't the stock launchers
+    step: str                    # "install" | "set" | "done"
+    recommended: object = None   # RecommendedLauncher to suggest when step == "install"
+
+
+def launcher_status(adb: Adb, profile: Profile) -> LauncherStatus:
+    """Read-only summary of the home screen setup (spec 008)."""
+    homes = adb.home_activities()
+    real = [h for h in homes if not profile.is_fake_home(h.split("/")[0])]
+    fake = [h for h in homes if h not in real]
+    stock = {b.package for b in profile.bloat if b.is_launcher}
+    third = [h for h in real if h.split("/")[0] not in stock]
+    third_pkgs = {h.split("/")[0] for h in third}
+    real_pkgs = {h.split("/")[0] for h in real}
+    overrides = [s for s in adb.accessibility_services() if s.split("/")[0] in real_pkgs]
+    default = adb.default_home()
+    if not third:
+        step = "install"
+    elif (default and default.split("/")[0] in third_pkgs) or any(
+            s.split("/")[0] in third_pkgs for s in overrides):
+        step = "done"
+    else:
+        step = "set"
+    recommended = next(iter(profile.recommended_launchers), None) if step == "install" else None
+    return LauncherStatus(default, real, fake, overrides, third, step, recommended)
+
+
 def install_launcher(adb: Adb, apk: str, profile: Profile, log=print) -> str:
     before = set(adb.installed_packages())
     log(adb.install(apk).strip())
