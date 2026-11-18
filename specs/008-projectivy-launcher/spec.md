@@ -130,6 +130,8 @@ status`, `launcher set`, optional override, how to undo), and keeps the classic 
   service is enabled in Ajustes > Sistema > Accesibilidad. With both, `launcher status` reports
   the override and Home opens Projectivy (checked by the user).
 - Projectivy's channel-list and notification permissions aren't needed and were declined.
+- After `adb reboot`, the accessibility service stays enabled and the TV boots straight into
+  Projectivy (`mResumedActivity` = Projectivy MainActivity), confirmed by the user.
 
 ## Assumptions
 
