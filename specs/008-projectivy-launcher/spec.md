@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-18
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Use Projectivy Launcher as the light home screen on the user's
 Google TV (MiTV-MOSR4). Keep the stock Google TV launcher installed so it can be undone at once,
@@ -121,6 +121,15 @@ status`, `launcher set`, optional override, how to undo), and keeps the classic 
 - **SC-002**: Going back to Google TV takes one command or one toggle.
 - **SC-003**: After the change, the Home button opens Projectivy and apps, inputs and the remote
   keep working (checked manually on the TV).
+
+## Findings on the MiTV-MOSR4 (2026-11-18)
+
+- `cmd package set-home-activity` is accepted without error but ignored: the default HOME stays
+  on `launcherx`. `launcher set` now checks the result and says so.
+- Projectivy's "Reemplazar el launcher actual" toggle alone does nothing until its accessibility
+  service is enabled in Ajustes > Sistema > Accesibilidad. With both, `launcher status` reports
+  the override and Home opens Projectivy (checked by the user).
+- Projectivy's channel-list and notification permissions aren't needed and were declined.
 
 ## Assumptions
 

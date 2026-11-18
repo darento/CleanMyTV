@@ -51,19 +51,21 @@ muestra anuncios. `cleanmytv launcher status` te dice cómo la tienes y cuál es
 [Projectivy Launcher](https://play.google.com/store/apps/details?id=com.spocky.projengmenu)
 (gratis, sin anuncios). La pantalla de Google TV no se quita, así que volver atrás es inmediato.
 
-1. En la TV, instala **Projectivy Launcher** desde Google Play.
-2. Ponla por defecto:
+1. En la TV, instala **Projectivy Launcher** desde Google Play. Durante la configuración puedes
+   rechazar los permisos de canales y notificaciones; no hacen falta.
+2. Google TV no deja cambiar la pantalla de inicio por defecto (`launcher set` lo intenta y te
+   avisa si el sistema lo ignora). En Projectivy, ve a sus ajustes y activa **Reemplazar el
+   launcher actual**.
+3. Activa su permiso en **Ajustes > Sistema > Accesibilidad > Projectivy Launcher**. Projectivy
+   dice que solo lo usa para el botón Home y el mando. Esto lo tienes que aceptar tú en la TV.
+4. Comprueba que el botón Home abre Projectivy:
 
    ```bash
    cleanmytv launcher status
-   cleanmytv launcher set com.spocky.projengmenu
    ```
 
-3. Pulsa Home en el mando. Si sigue saliendo Google TV, abre Projectivy en la TV y activa su
-   opción para quedarse con el botón Home: te pedirá el permiso de accesibilidad, que solo usa
-   para el mando. Eso lo tienes que aceptar tú en la TV.
-4. Para volver: `cleanmytv launcher set com.google.android.apps.tv.launcherx`, o desactiva esa
-   opción en Projectivy.
+5. Para volver a Google TV: desactiva ese permiso de accesibilidad o la opción de reemplazar el
+   launcher. La pantalla de Google TV sigue instalada.
 
 **Android TV clásico con PatchWall**: instala un launcher ligero y después desactiva el de serie:
 

@@ -100,7 +100,9 @@ def cmd_launcher(args):
 
 
 def _print_launcher_status(st) -> None:
-    print(f"Pantalla de inicio actual: {st.default or '(no se ha podido leer)'}")
+    taken = [s.split("/")[0] for s in st.overrides]
+    note = f"  (pero {taken[0]} se queda con el botón Home)" if taken else ""
+    print(f"Pantalla de inicio por defecto del sistema: {st.default or '(no se ha podido leer)'}{note}")
     print("Pantallas que responden al botón Home:")
     for h in st.real:
         print(f"  {h}")
@@ -127,8 +129,11 @@ def _print_launcher_status(st) -> None:
         print("  del launcher para quedarse con el botón Home (te pedirá el permiso de accesibilidad).")
     else:
         print("Listo: el botón Home abre tu pantalla de inicio ligera.")
-        print("  Para volver a la de serie: `cleanmytv launcher set <launcher de serie>` o desactiva")
-        print("  la opción de quedarse con el botón Home en los ajustes del launcher.")
+        if taken:
+            print("  Para volver a la de serie: desactiva en la TV su servicio de accesibilidad")
+            print("  (Ajustes > Sistema > Accesibilidad) o su opción de reemplazar el launcher.")
+        else:
+            print("  Para volver a la de serie: `cleanmytv launcher set <paquete del launcher de serie>`.")
 
 
 def build_parser() -> argparse.ArgumentParser:

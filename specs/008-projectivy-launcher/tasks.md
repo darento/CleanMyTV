@@ -33,4 +33,4 @@ description: "Tasks for 008-projectivy-launcher"
 ## Phase 6: Polish
 
 - [X] T009 Run `python -m pytest`; run `launcher status` on the real MOSR4 (read-only)
-- [ ] T010 User installs Projectivy from Google Play on the TV; run `status`, `launcher set`, check Home button and undo (SC-001..003)
+- [X] T010 User installs Projectivy from Google Play on the TV; run `status`, `launcher set`, check Home button and undo (SC-001..003)
