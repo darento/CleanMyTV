@@ -185,7 +185,7 @@ entry has a source.
 - **SC-002**: 0 packages that public guides report as breaking the remote, Netflix, inputs,
   settings, casting or boot can be removed by any level or `--include`.
 - **SC-003**: Every backup from v0.1.0 or spec 005 still restores 100% of its packages.
-- **SC-004**: After a safe `clean --apply` on the MOSR4, the home screen, remote, HDMI inputs,
+- **SC-004** (verified on the MOSR4, 2026-11-18): After a safe `clean --apply` on the MOSR4, the home screen, remote, HDMI inputs,
   Netflix and casting keep working (checked manually on the real TV).
 
 ## Assumptions

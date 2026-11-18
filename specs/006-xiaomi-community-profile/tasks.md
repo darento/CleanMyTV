@@ -53,7 +53,7 @@ description: "Tasks for 006-xiaomi-community-profile"
 - [X] T017 [P] Update README.md removal wording to `pm disable-user --user 0`
 - [X] T018 [P] Mark spec 006 Implemented; update spec 004/002 only if wording conflicts
 - [X] T019 Run `python -m pytest`; dry-run `clean` on the real MOSR4 (quickstart step 1)
-- [ ] T020 Apply on the real MOSR4 and get the user's manual check (quickstart steps 2–3)
+- [X] T020 Apply on the real MOSR4 and get the user's manual check (quickstart steps 2–3)
 
 ## Dependencies
 
