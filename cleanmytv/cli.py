@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import core
+from . import backup, core
 from .adb import Adb, AdbError
 from .profiles import Level, resolve
 
@@ -63,13 +63,16 @@ def cmd_clean(args):
         print("\nSimulación. Añade --apply para ejecutarlo. Todo es reversible con `cleanmytv restore`.")
         return
     print()
-    ok, fail = core.clean(adb, items, Path(args.backup_dir), props)
+    identity = backup.identify(adb, props)
+    path = backup.locate(args.backup_dir, identity, adb.serial)
+    ok, fail = core.clean(adb, items, path, props, identity)
     print(f"\nHecho: {ok} eliminados, {fail} errores. Reinicia la TV (`adb reboot`) para notar el cambio.")
 
 
 def cmd_restore(args):
     adb, props, _ = _device(args)
-    ok, fail = core.restore(adb, Path(args.backup_dir), props, args.packages or None)
+    path = backup.locate(args.backup_dir, backup.identify(adb, props), adb.serial, explicit=args.backup_file)
+    ok, fail = core.restore(adb, path, args.packages or None)
     print(f"\nRestaurados {ok}, errores {fail}.")
 
 
@@ -121,6 +124,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("restore", parents=[common], help="Deshacer la limpieza")
     s.add_argument("packages", nargs="*", help="Paquetes concretos (por defecto, todo lo eliminado)")
+    s.add_argument("--backup-file", help="Usar este archivo de backup en lugar de buscarlo")
     s.set_defaults(func=cmd_restore)
 
     s = sub.add_parser("tweak", parents=[common], help="Ajustes de rendimiento")
@@ -143,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         args.func(args)
-    except (AdbError, core.PlanError, ValueError) as e:
+    except (AdbError, backup.BackupError, core.PlanError, ValueError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
     return 0

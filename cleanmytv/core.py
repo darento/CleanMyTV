@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import json
-import re
 import shlex
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import backup
 from .adb import Adb, AdbError
 from .profiles import Bloat, Level, Profile
 
@@ -84,22 +83,9 @@ def plan(adb: Adb, profile: Profile, level: Level, include: list[str] = (), excl
     return selected
 
 
-def _backup_path(backup_dir: Path, props: dict[str, str], serial: str | None) -> Path:
-    name = "-".join(filter(None, [props.get("ro.product.model"), serial])) or "device"
-    return backup_dir / (re.sub(r"[^A-Za-z0-9._-]+", "_", name) + ".json")
-
-
-def load_backup(path: Path) -> dict:
-    if path.exists():
-        return json.loads(path.read_text())
-    return {"actions": []}
-
-
-def clean(adb: Adb, items: list[Bloat], backup_dir: Path, props: dict[str, str], log=print) -> tuple[int, int]:
-    backup_dir.mkdir(parents=True, exist_ok=True)
-    path = _backup_path(backup_dir, props, adb.serial)
-    state = load_backup(path)
-    state["device"] = props
+def clean(adb: Adb, items: list[Bloat], backup_path: Path, props: dict[str, str],
+          identity: backup.DeviceIdentity, log=print) -> tuple[int, int]:
+    state = backup.stamp(backup.load(backup_path), identity, props)
     ok = fail = 0
     for b in items:
         q = shlex.quote(b.package)
@@ -112,7 +98,7 @@ def clean(adb: Adb, items: list[Bloat], backup_dir: Path, props: dict[str, str],
         if success:
             ok += 1
             state["actions"].append({"package": b.package, "method": b.method, "time": int(time.time())})
-            path.write_text(json.dumps(state, indent=2))  # save after each step
+            backup.save(backup_path, state)  # save after each step
             log(f"  ✔ {b.package}")
         else:
             fail += 1
@@ -120,11 +106,9 @@ def clean(adb: Adb, items: list[Bloat], backup_dir: Path, props: dict[str, str],
     return ok, fail
 
 
-def restore(adb: Adb, backup_dir: Path, props: dict[str, str], packages: list[str] | None = None,
-            log=print) -> tuple[int, int]:
-    path = _backup_path(backup_dir, props, adb.serial)
-    state = load_backup(path)
-    actions = state.get("actions", [])
+def restore(adb: Adb, backup_path: Path, packages: list[str] | None = None, log=print) -> tuple[int, int]:
+    state = backup.load(backup_path)
+    actions = state["actions"]
     if packages:
         targets = list(packages)
     else:
@@ -148,9 +132,8 @@ def restore(adb: Adb, backup_dir: Path, props: dict[str, str], packages: list[st
             log(f"  ✘ {pkg}: {out1}")
     restored = set(targets) - set(remaining)
     state["actions"] = [a for a in actions if a["package"] not in restored]
-    if path.exists() or state["actions"]:
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(state, indent=2))
+    if Path(backup_path).exists() or state["actions"]:
+        backup.save(backup_path, state)
     return ok, fail
 
 

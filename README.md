@@ -64,8 +64,16 @@ cleanmytv restore com.mitv.screensaver # solo un paquete
 cleanmytv tweak animations --revert
 ```
 
-Lo eliminado se guarda en `backups/<modelo>-<ip>.json`. Un restablecimiento de fábrica también
-lo devuelve todo.
+Lo eliminado se guarda en `backups/<modelo>-<id>.json`, donde `<id>` sale del número de serie de la
+TV, así que el backup sigue sirviendo aunque la TV cambie de IP. Los backups de la v0.1.0
+(`<modelo>-<ip>.json`) se migran solos y el archivo viejo se conserva como `.json.migrated`. Si hay
+varios backups antiguos del mismo modelo, elige uno:
+
+```bash
+cleanmytv restore --backup-file backups/MiTV-AXFR0-192.168.1.50_5555.json
+```
+
+Un restablecimiento de fábrica también lo devuelve todo.
 
 ## Añadir una marca nueva
 

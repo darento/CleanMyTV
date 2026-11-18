@@ -2,70 +2,10 @@ import json
 
 import pytest
 
-from cleanmytv import core
+from cleanmytv import backup, core
 from cleanmytv.profiles import Level, resolve
 
-
-class FakeAdb:
-    """Simulates the parts of `pm` / `cmd package` that CleanMyTV uses."""
-
-    serial = "192.168.1.50:5555"
-
-    def __init__(self, packages, props=None, homes=None):
-        self.system = set(packages)
-        self.user0 = set(packages)
-        self.disabled = set()
-        self.props = props or {"ro.product.manufacturer": "Xiaomi", "ro.product.model": "MiTV-AXFR0"}
-        self.homes = homes if homes is not None else []
-        self.log = []
-
-    def getprop(self, k):
-        return self.props.get(k, "")
-
-    def installed_packages(self):
-        return set(self.user0)
-
-    def all_packages(self):
-        return set(self.system)
-
-    def disabled_packages(self):
-        return set(self.disabled)
-
-    def home_activities(self):
-        return [h for h in self.homes if h.split("/")[0] in self.user0 - self.disabled]
-
-    def shell(self, cmd, timeout=60):
-        self.log.append(cmd)
-        parts = cmd.split()
-        pkg = parts[-1]
-        if cmd.startswith("pm uninstall"):
-            self.user0.discard(pkg)
-            return "Success"
-        if cmd.startswith("pm disable-user"):
-            self.disabled.add(pkg)
-            return f"Package {pkg} new state: disabled-user"
-        if cmd.startswith("cmd package install-existing"):
-            if pkg in self.system:
-                self.user0.add(pkg)
-                return f"Package {pkg} installed for user: 0"
-            return "Failure"
-        if cmd.startswith("pm enable"):
-            self.disabled.discard(pkg)
-            return f"Package {pkg} new state: enabled"
-        return ""
-
-
-PKGS = [
-    "android", "com.android.systemui", "com.google.android.gms",
-    "com.google.android.feedback", "com.netflix.ninja",
-    "com.mitv.videoplayer", "com.mitv.tvhome.atv", "com.mitv.unknownthing",
-    "com.xiaomi.mitv.tvplayer",
-]
-
-
-def make():
-    adb = FakeAdb(PKGS, homes=["com.mitv.tvhome.atv/.MainActivity"])
-    return adb, resolve(core.device_props(adb))
+from conftest import PKGS, make
 
 
 def test_xiaomi_profile_detected():
@@ -112,13 +52,15 @@ def test_clean_then_restore_round_trip(tmp_path):
     adb, profile = make()
     props = core.device_props(adb)
     items = core.plan(adb, profile, Level.SAFE, include=["com.mitv.unknownthing"])
-    ok, fail = core.clean(adb, items, tmp_path, props, log=lambda *_: None)
+    identity = backup.identify(adb, props)
+    path = backup.locate(tmp_path, identity, adb.serial, log=lambda *_: None)
+    ok, fail = core.clean(adb, items, path, props, identity, log=lambda *_: None)
     assert fail == 0 and ok == len(items)
     assert "com.mitv.unknownthing" not in adb.user0
-    backup = json.loads(next(tmp_path.glob("*.json")).read_text())
-    assert {a["package"] for a in backup["actions"]} == {b.package for b in items}
+    data = json.loads(path.read_text())
+    assert {a["package"] for a in data["actions"]} == {b.package for b in items}
 
-    ok, fail = core.restore(adb, tmp_path, props, log=lambda *_: None)
+    ok, fail = core.restore(adb, path, log=lambda *_: None)
     assert fail == 0 and ok == len(items)
     assert set(PKGS) == adb.user0
     assert json.loads(next(tmp_path.glob("*.json")).read_text())["actions"] == []

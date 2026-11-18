@@ -98,9 +98,8 @@ and the backup has no actions left.
 ### Edge Cases
 
 - A planned package is installed but disabled: it is not active, so it is not planned again.
-- The backup is keyed by model and adb serial (`backups/<model>-<ip:port>.json`); if the TV's IP
-  changes, `restore` won't find the old backup unless the user points `-s` at the old serial.
-  This is a known limitation.
+- The TV's IP changes between clean and restore: the same backup is used, because backups are
+  named after a stable device identifier (see spec 005).
 - A factory reset also brings everything back, since nothing is deleted from the system.
 
 ## Requirements *(mandatory)*
@@ -115,16 +114,17 @@ and the backup has no actions left.
 - **FR-004**: Without `--apply`, `clean` MUST NOT run any command that changes the device.
 - **FR-005**: Removal MUST use only `pm uninstall -k --user 0` or `pm disable-user --user 0`.
 - **FR-006**: After each successful removal, the package, method and time MUST be written to
-  the backup file before the next package is processed.
+  the TV's backup file (located as described in spec 005) before the next package is processed.
 - **FR-007**: `restore` MUST run `cmd package install-existing` and `pm enable --user 0` for each
   target, and keep failed targets in the backup.
-- **FR-008**: The backup directory MUST be configurable with `--backup-dir` (default `backups`).
+- **FR-008**: The backup directory MUST be configurable with `--backup-dir` (default `backups`);
+  `restore --backup-file` picks a file directly (spec 005).
 
 ### Key Entities
 
 - **Plan**: ordered list of bloat entries to remove.
-- **Backup file**: device properties plus a list of actions (package, method, timestamp), one
-  file per device.
+- **Backup file**: device identity and properties plus a list of actions (package, method,
+  timestamp), one file per TV (format in spec 005's data model).
 
 ## Success Criteria *(mandatory)*
 
